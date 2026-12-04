@@ -5,7 +5,7 @@
 #include <vector>
 
 #define GRID_PROFILE_SIZE 141
-#define PROFILE_TYPE_COUNT 10
+#define PROFILE_TYPE_COUNT 11
 #define SECTION_VALUE_COUNT 158
 
 typedef struct {
