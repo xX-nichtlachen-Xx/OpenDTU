@@ -72,6 +72,13 @@ public:
         DEBUG_PRINT("Queue size after: %ld", _commandQueue.size());
     }
 
+    void enqueCommandsAfterCurrent(const std::vector<std::shared_ptr<CommandAbstract>>& cmds)
+    {
+        if (!cmds.empty()) {
+            _commandQueue.insertAfterFront(cmds);
+        }
+    }
+
     template <typename T>
     std::shared_ptr<T> prepareCommand(InverterAbstract* inv)
     {

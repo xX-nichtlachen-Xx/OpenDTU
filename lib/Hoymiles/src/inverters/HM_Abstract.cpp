@@ -377,9 +377,7 @@ void HM_Abstract::enqueueFirmwareRow(const uint8_t* rowData, const uint16_t rowL
         }
     }
 
-    for (auto it = packets.rbegin(); it != packets.rend(); ++it) {
-        _radio->enqueCommand(*it);
-    }
+    _radio->enqueCommandsAfterCurrent(packets);
 }
 
 bool HM_Abstract::getFirmwareUpdateRunning()
