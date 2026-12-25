@@ -20,6 +20,7 @@ public:
     void setLastUpdateSimple(const uint32_t lastUpdate);
 
     uint16_t getFwBuildVersion() const;
+    uint16_t getFwBuildVersionSimple() const;
     time_t getFwBuildDateTime() const;
     String getFwBuildDateTimeStr() const;
     uint16_t getFwBootloaderVersion() const;
@@ -31,6 +32,9 @@ public:
     String getHwModelName() const;
 
     bool containsValidData() const;
+
+    // Firmware and hardware version of the DevInfoSimple answer are set
+    bool isSimplePlausible() const;
 
 private:
     static time_t timegm(const struct tm* tm);

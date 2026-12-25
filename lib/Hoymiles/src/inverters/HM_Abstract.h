@@ -9,6 +9,7 @@ public:
     bool sendStatsRequest();
     bool sendAlarmLogRequest(const bool force = false);
     bool sendDevInfoRequest();
+    bool sendDevInfoSimpleRequest() override;
     bool sendSystemConfigParaRequest();
     bool sendActivePowerControlRequest(float limit, const PowerLimitControlType type);
     bool resendActivePowerControlRequest();
@@ -24,6 +25,8 @@ protected:
     PowerLimitControlType _activePowerControlType = PowerLimitControlType::AbsolutNonPersistent;
 
 private:
+    void enqueueSeedIfNeeded();
+
     uint8_t _lastAlarmLogCnt = 0;
     uint8_t _powerState = 1;
 };

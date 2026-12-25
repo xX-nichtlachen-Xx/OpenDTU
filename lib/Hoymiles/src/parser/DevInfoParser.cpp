@@ -37,6 +37,10 @@ static const char* TAG = "hoymiles";
 
 #define ALL 0xff
 
+// Plausible range for the year of the firmware build date
+#define FW_BUILD_YEAR_MIN 2010
+#define FW_BUILD_YEAR_MAX 2100
+
 typedef struct {
     uint8_t hwPart[4];
     uint16_t maxPower;
@@ -155,7 +159,18 @@ void DevInfoParser::setLastUpdateSimple(const uint32_t lastUpdate)
 uint16_t DevInfoParser::getFwBuildVersion() const
 {
     HOY_SEMAPHORE_TAKE();
-    const uint16_t ret = (static_cast<uint16_t>(_payloadDevInfoAll[0]) << 8) | _payloadDevInfoAll[1];
+    uint16_t ret = (static_cast<uint16_t>(_payloadDevInfoAll[0]) << 8) | _payloadDevInfoAll[1];
+    if (ret == 0) {
+        ret = (static_cast<uint16_t>(_payloadDevInfoSimple[0]) << 8) | _payloadDevInfoSimple[1];
+    }
+    HOY_SEMAPHORE_GIVE();
+    return ret;
+}
+
+uint16_t DevInfoParser::getFwBuildVersionSimple() const
+{
+    HOY_SEMAPHORE_TAKE();
+    const uint16_t ret = (static_cast<uint16_t>(_payloadDevInfoSimple[0]) << 8) | _payloadDevInfoSimple[1];
     HOY_SEMAPHORE_GIVE();
     return ret;
 }
@@ -231,12 +246,21 @@ String DevInfoParser::getHwModelName() const
 
 bool DevInfoParser::containsValidData() const
 {
-    const time_t t = getFwBuildDateTime();
+    HOY_SEMAPHORE_TAKE();
+    const uint16_t year = (static_cast<uint16_t>(_payloadDevInfoAll[2]) << 8) | _payloadDevInfoAll[3];
+    HOY_SEMAPHORE_GIVE();
 
-    struct tm info;
-    localtime_r(&t, &info);
+    return year >= FW_BUILD_YEAR_MIN && year <= FW_BUILD_YEAR_MAX && getHwPartNumber() != 124097;
+}
 
-    return info.tm_year > (2016 - 1900) && getHwPartNumber() != 124097;
+bool DevInfoParser::isSimplePlausible() const
+{
+    HOY_SEMAPHORE_TAKE();
+    const bool fwVersionSet = _payloadDevInfoSimple[0] != 0 || _payloadDevInfoSimple[1] != 0;
+    const bool hwVersionSet = _payloadDevInfoSimple[6] != 0 || _payloadDevInfoSimple[7] != 0;
+    HOY_SEMAPHORE_GIVE();
+
+    return fwVersionSet && hwVersionSet;
 }
 
 uint8_t DevInfoParser::getDevIdx() const

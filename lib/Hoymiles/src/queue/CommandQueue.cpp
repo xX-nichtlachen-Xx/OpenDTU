@@ -6,6 +6,13 @@
 #include "../inverters/InverterAbstract.h"
 #include <algorithm>
 
+void CommandQueue::pushFront(std::shared_ptr<CommandAbstract> cmd)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+
+    _queue.push_front(cmd);
+}
+
 void CommandQueue::removeAllEntriesForInverter(InverterAbstract* inv)
 {
     std::lock_guard<std::mutex> lock(_mutex);

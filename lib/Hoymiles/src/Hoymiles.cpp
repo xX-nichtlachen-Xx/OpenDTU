@@ -74,8 +74,18 @@ void HoymilesClass::loop()
             }
 
             if (HoymilesUtils::getTimeAvailable()) {
+                // The firmware version decides whether an HM needs encryption. It is asked for first, the
+                // commands queued behind it are encoded according to the answer
+                if (iv->needsFirmwareProbe()) {
+                    iv->sendDevInfoSimpleRequest();
+                }
+
                 // Fetch statistics
                 iv->sendStatsRequest();
+
+                if (iv->DevInfo()->getLastUpdateSimple() == 0) {
+                    iv->sendDevInfoRequest();
+                }
 
                 // Fetch event log
                 const bool force = iv->EventLog()->getLastAlarmRequestSuccess() == CMD_NOK;
@@ -95,7 +105,7 @@ void HoymilesClass::loop()
 
                 // Fetch dev info (but first fetch stats)
                 if (iv->Statistics()->getLastUpdate() > 0) {
-                    const bool invalidDevInfo = !iv->DevInfo()->containsValidData()
+                    const bool invalidDevInfo = !iv->isDevInfoPlausible()
                         && iv->DevInfo()->getLastUpdateAll() > 0
                         && iv->DevInfo()->getLastUpdateSimple() > 0;
 

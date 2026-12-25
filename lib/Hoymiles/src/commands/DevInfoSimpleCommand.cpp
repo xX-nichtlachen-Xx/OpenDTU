@@ -51,5 +51,6 @@ bool DevInfoSimpleCommand::handleResponse(const fragment_t fragment[], const uin
     }
     _inv->DevInfo()->endAppendFragment();
     _inv->DevInfo()->setLastUpdateSimple(millis());
+    _inv->syncEncryptionFromDevInfo();
     return true;
 }

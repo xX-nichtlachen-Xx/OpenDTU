@@ -8,4 +8,5 @@ public:
     explicit HERF_4CH(HoymilesRadio* radio, const uint64_t serial);
     static bool isValidSerial(const uint64_t serial);
     String typeName() const;
+    bool supportsHmEncryption() const override { return false; }
 };
